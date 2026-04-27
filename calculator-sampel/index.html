@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KalkulatorSampel — Penentu Jumlah Sampel Penelitian</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon">∑</span>
+        <span class="brand-name">KalkulatorSampel</span>
+      </div>
+      <p class="brand-tagline">Penentu Jumlah Sampel Penelitian Ilmiah</p>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg-blob blob1"></div>
+    <div class="hero-bg-blob blob2"></div>
+    <div class="container">
+      <h1 class="hero-title">Tentukan Sampel<br/><em>Penelitianmu</em></h1>
+      <p class="hero-desc">Hitung jumlah sampel penelitian dari populasi yang diketahui maupun tidak diketahui menggunakan metode statistik yang valid — Slovin, Cochran, dan lainnya.</p>
+    </div>
+  </section>
+
+  <!-- TAB NAVIGATION -->
+  <section class="tab-section">
+    <div class="container">
+      <div class="tab-nav" role="tablist">
+        <button class="tab-btn active" role="tab" data-tab="diketahui" aria-selected="true">
+          <span class="tab-icon">📊</span>
+          <span class="tab-label">Populasi <strong>Diketahui</strong></span>
+          <span class="tab-sub">Rumus Slovin</span>
+        </button>
+        <button class="tab-btn" role="tab" data-tab="tidak-diketahui" aria-selected="false">
+          <span class="tab-icon">🔍</span>
+          <span class="tab-label">Populasi <strong>Tidak Diketahui</strong></span>
+          <span class="tab-sub">Rumus Cochran / Z-Score</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CALCULATOR AREA -->
+  <main class="main-area">
+    <div class="container">
+
+      <!-- TAB: POPULASI DIKETAHUI -->
+      <div id="tab-diketahui" class="tab-panel active">
+        <div class="calc-grid">
+
+          <!-- FORM CARD -->
+          <div class="card form-card">
+            <div class="card-header">
+              <h2>Populasi Diketahui</h2>
+              <p>Gunakan <strong>Rumus Slovin</strong> ketika jumlah populasi sudah diketahui secara pasti.</p>
+            </div>
+
+            <div class="formula-box">
+              <p class="formula-label">Rumus</p>
+              <div class="formula-math">n = N / (1 + N·e²)</div>
+              <div class="formula-legend">
+                <span><strong>n</strong> = jumlah sampel</span>
+                <span><strong>N</strong> = jumlah populasi</span>
+                <span><strong>e</strong> = tingkat kesalahan</span>
+              </div>
+            </div>
+
+            <div class="form-body">
+              <div class="field-group">
+                <label for="slovin-N" class="field-label">Jumlah Populasi (N)</label>
+                <div class="input-wrap">
+                  <input type="number" id="slovin-N" class="field-input" placeholder="cth. 1000" min="1" />
+                  <span class="input-unit">orang</span>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">Tingkat Kesalahan (e)</label>
+                <div class="error-chips">
+                  <button class="chip active" data-val="0.01">1%</button>
+                  <button class="chip" data-val="0.05">5%</button>
+                  <button class="chip" data-val="0.10">10%</button>
+                  <button class="chip custom-chip" data-val="custom">Kustom</button>
+                </div>
+                <div class="custom-error-wrap hidden" id="custom-error-wrap">
+                  <input type="number" id="custom-error" class="field-input mt-sm" placeholder="cth. 0.07" min="0.001" max="0.5" step="0.001"/>
+                  <small>Masukkan dalam desimal (contoh: 7% → 0.07)</small>
+                </div>
+                <input type="hidden" id="slovin-e" value="0.01"/>
+              </div>
+
+              <button class="btn-hitung" id="btn-slovin" onclick="hitungSlovin()">
+                <span>Hitung Sampel</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- RESULT CARD -->
+          <div class="card result-card" id="result-slovin">
+            <div class="result-empty" id="empty-slovin">
+              <div class="empty-icon">🧮</div>
+              <p>Hasil perhitungan akan muncul di sini</p>
+            </div>
+            <div class="result-content hidden" id="content-slovin">
+              <div class="result-badge">Hasil Perhitungan</div>
+              <div class="result-number-wrap">
+                <span class="result-number" id="num-slovin">0</span>
+                <span class="result-unit">sampel</span>
+              </div>
+              <div class="result-detail">
+                <div class="detail-row">
+                  <span class="detail-key">Populasi (N)</span>
+                  <span class="detail-val" id="detail-N-slovin">—</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-key">Tingkat Kesalahan (e)</span>
+                  <span class="detail-val" id="detail-e-slovin">—</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-key">Tingkat Kepercayaan</span>
+                  <span class="detail-val" id="detail-conf-slovin">—</span>
+                </div>
+                <div class="detail-row highlight">
+                  <span class="detail-key">Sampel Minimal</span>
+                  <span class="detail-val" id="detail-n-slovin">—</span>
+                </div>
+              </div>
+              <div class="result-formula-trace" id="trace-slovin"></div>
+              <div class="result-interp" id="interp-slovin"></div>
+            </div>
+          </div>
+
+        </div><!-- /calc-grid -->
+
+        <!-- INFO BOX -->
+        <div class="info-box">
+          <div class="info-icon">💡</div>
+          <div class="info-text">
+            <strong>Kapan menggunakan Rumus Slovin?</strong><br/>
+            Gunakan rumus ini ketika jumlah populasi sudah diketahui secara pasti dan penelitian bertujuan mengestimasi proporsi atau persentase. Rumus ini populer dalam penelitian sosial, ekonomi, dan bisnis. Tingkat kesalahan 5% (e = 0,05) adalah yang paling umum digunakan.
+          </div>
+        </div>
+
+      </div><!-- /tab-diketahui -->
+
+
+      <!-- TAB: POPULASI TIDAK DIKETAHUI -->
+      <div id="tab-tidak-diketahui" class="tab-panel">
+        <div class="calc-grid">
+
+          <!-- FORM CARD -->
+          <div class="card form-card">
+            <div class="card-header">
+              <h2>Populasi Tidak Diketahui</h2>
+              <p>Gunakan <strong>Rumus Cochran</strong> ketika ukuran populasi tidak diketahui atau sangat besar (tak terhingga).</p>
+            </div>
+
+            <div class="formula-box">
+              <p class="formula-label">Rumus Cochran</p>
+              <div class="formula-math">n₀ = (Z² · p · q) / e²</div>
+              <div class="formula-legend">
+                <span><strong>Z</strong> = nilai Z (tingkat kepercayaan)</span>
+                <span><strong>p</strong> = proporsi populasi</span>
+                <span><strong>q</strong> = 1 - p</span>
+                <span><strong>e</strong> = margin of error</span>
+              </div>
+            </div>
+
+            <div class="form-body">
+
+              <div class="field-group">
+                <label class="field-label">Tingkat Kepercayaan</label>
+                <div class="error-chips">
+                  <button class="chip-conf active" data-z="1.645" data-label="90%">90%</button>
+                  <button class="chip-conf" data-z="1.96" data-label="95%">95%</button>
+                  <button class="chip-conf" data-z="2.576" data-label="99%">99%</button>
+                </div>
+                <input type="hidden" id="cochran-Z" value="1.645"/>
+              </div>
+
+              <div class="field-group">
+                <label for="cochran-p" class="field-label">Proporsi Populasi (p)</label>
+                <div class="input-wrap">
+                  <input type="number" id="cochran-p" class="field-input" placeholder="0.5" value="0.5" min="0.01" max="0.99" step="0.01"/>
+                </div>
+                <small class="field-hint">Jika tidak ada data awal, gunakan <strong>p = 0,5</strong> untuk hasil paling konservatif.</small>
+              </div>
+
+              <div class="field-group">
+                <label for="cochran-e" class="field-label">Margin of Error (e)</label>
+                <div class="error-chips">
+                  <button class="chip-moe active" data-val="0.05">5%</button>
+                  <button class="chip-moe" data-val="0.10">10%</button>
+                  <button class="chip-moe custom-chip" data-val="custom">Kustom</button>
+                </div>
+                <div class="custom-moe-wrap hidden" id="custom-moe-wrap">
+                  <input type="number" id="custom-moe" class="field-input mt-sm" placeholder="cth. 0.07" min="0.001" max="0.5" step="0.001"/>
+                  <small>Masukkan dalam desimal</small>
+                </div>
+                <input type="hidden" id="cochran-e" value="0.05"/>
+              </div>
+
+              <button class="btn-hitung" id="btn-cochran" onclick="hitungCochran()">
+                <span>Hitung Sampel</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- RESULT CARD -->
+          <div class="card result-card" id="result-cochran">
+            <div class="result-empty" id="empty-cochran">
+              <div class="empty-icon">🔬</div>
+              <p>Hasil perhitungan akan muncul di sini</p>
+            </div>
+            <div class="result-content hidden" id="content-cochran">
+              <div class="result-badge">Hasil Perhitungan</div>
+              <div class="result-number-wrap">
+                <span class="result-number" id="num-cochran">0</span>
+                <span class="result-unit">sampel</span>
+              </div>
+              <div class="result-detail">
+                <div class="detail-row">
+                  <span class="detail-key">Tingkat Kepercayaan</span>
+                  <span class="detail-val" id="detail-conf-cochran">—</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-key">Nilai Z</span>
+                  <span class="detail-val" id="detail-Z-cochran">—</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-key">Proporsi (p)</span>
+                  <span class="detail-val" id="detail-p-cochran">—</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-key">Margin of Error (e)</span>
+                  <span class="detail-val" id="detail-e-cochran">—</span>
+                </div>
+                <div class="detail-row highlight">
+                  <span class="detail-key">Sampel Minimal</span>
+                  <span class="detail-val" id="detail-n-cochran">—</span>
+                </div>
+              </div>
+              <div class="result-formula-trace" id="trace-cochran"></div>
+              <div class="result-interp" id="interp-cochran"></div>
+            </div>
+          </div>
+
+        </div><!-- /calc-grid -->
+
+        <!-- INFO BOX -->
+        <div class="info-box">
+          <div class="info-icon">💡</div>
+          <div class="info-text">
+            <strong>Kapan menggunakan Rumus Cochran?</strong><br/>
+            Gunakan rumus ini ketika populasi tidak bisa ditentukan secara pasti atau jumlahnya sangat besar (infinite population). Contoh: penelitian media sosial, pengguna internet, atau komunitas yang tidak terdaftar. Jika tidak ada estimasi proporsi awal, gunakan <strong>p = 0,5</strong> untuk mendapat ukuran sampel paling aman.
+          </div>
+        </div>
+
+      </div><!-- /tab-tidak-diketahui -->
+
+    </div><!-- /container -->
+  </main>
+
+  <!-- REFERENSI TABEL Z -->
+  <section class="ref-section">
+    <div class="container">
+      <h3 class="ref-title">Tabel Referensi Nilai Z</h3>
+      <div class="ref-table-wrap">
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th>Tingkat Kepercayaan</th>
+              <th>α (Alpha)</th>
+              <th>Nilai Z</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>90%</td>
+              <td>0.10</td>
+              <td><strong>1.645</strong></td>
+              <td>Penelitian eksplorasi umum</td>
+            </tr>
+            <tr class="row-highlight">
+              <td>95%</td>
+              <td>0.05</td>
+              <td><strong>1.960</strong></td>
+              <td>Standar penelitian ilmu sosial ✓</td>
+            </tr>
+            <tr>
+              <td>99%</td>
+              <td>0.01</td>
+              <td><strong>2.576</strong></td>
+              <td>Penelitian medis / klinis</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>Referensi: Slovin (1960), Cochran (1977), Krejcie &amp; Morgan (1970)</p>
+      <p>KalkulatorSampel — Alat bantu metodologi penelitian</p>
+      <p>Website Created by Tom & Ryan</p>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
